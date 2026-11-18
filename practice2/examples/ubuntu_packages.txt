@@ -1,0 +1,22 @@
+Package: alpha
+Version: 1.0
+Depends: beta (>= 1.0), gamma | delta
+
+Package: beta
+Version: 1.0
+Depends: delta
+
+Package: gamma
+Version: 2.0
+Depends: delta
+
+Package: delta
+Version: 1.0
+
+Package: epsilon
+Version: 1.0
+Depends: alpha
+
+Package: alpha
+Version: 2.0
+Depends: delta

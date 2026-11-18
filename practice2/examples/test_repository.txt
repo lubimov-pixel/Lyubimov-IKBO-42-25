@@ -1,0 +1,13 @@
+# NAME: dependencies, package names are uppercase Latin letters
+A: B, C
+B: D
+C: D, E
+D: F
+E: B
+F:
+G: A, H
+H: G
+I: I
+J: K
+K: L
+L:
