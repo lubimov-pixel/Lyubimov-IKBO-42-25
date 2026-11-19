@@ -61,7 +61,7 @@ class ConfigurationTests(unittest.TestCase):
     """Verify configuration file and parameter errors."""
 
     def test_valid(self):
-        # Check a controlled fixture rather than depending on the active config.ini.
+        """Valid settings are read from a controlled fixture file."""
         with tempfile.TemporaryDirectory() as tmp:
             config_file = Path(tmp) / "config.ini"
             config_file.write_text(

@@ -32,8 +32,6 @@ def load_settings(filename: str) -> Settings:
         svg = config["output"]["svg"].strip()
     except (KeyError, ValueError, configparser.Error) as error:
         raise ValueError(f"Invalid INI configuration: {error}") from error
-    # Resolve local test data and output relative to the configuration file,
-    # not the terminal's current working directory.
     config_dir = Path(filename).resolve().parent
     if test_mode and not Path(source).is_absolute():
         source = str(config_dir / source)
@@ -52,18 +50,31 @@ def validate(settings: Settings) -> None:
         raise ValueError("Version must not be empty")
     if not settings.source:
         raise ValueError("Repository source must not be empty")
-    if Path(settings.svg).suffix.lower() != ".svg":
-        raise ValueError("Output filename must have the .svg extension")
-    if not Path(settings.svg).name:
-        raise ValueError("SVG output filename must not be empty")
+    validate_svg(settings.svg)
     if settings.test_mode:
-        if not settings.package.isalpha() or not settings.package.isupper():
-            raise ValueError("Test package must use uppercase Latin letters")
-        if not settings.package.isascii():
-            raise ValueError("Test package must use uppercase Latin letters")
-        if not Path(settings.source).is_file():
-            raise ValueError("Test repository file does not exist")
+        validate_test_source(settings)
     else:
-        parsed = urlparse(settings.source)
-        if parsed.scheme not in {"http", "https", "file"}:
-            raise ValueError("Use a URL: http://, https:// or file://")
+        validate_real_source(settings.source)
+
+
+def validate_svg(svg: str) -> None:
+    """Check the name of the SVG output file."""
+    if Path(svg).suffix.lower() != ".svg":
+        raise ValueError("Output filename must have the .svg extension")
+    if not Path(svg).name:
+        raise ValueError("SVG output filename must not be empty")
+
+
+def validate_test_source(settings: Settings) -> None:
+    """Check the package name and file of the test repository."""
+    name = settings.package
+    if not (name.isascii() and name.isalpha() and name.isupper()):
+        raise ValueError("Test package must use uppercase Latin letters")
+    if not Path(settings.source).is_file():
+        raise ValueError("Test repository file does not exist")
+
+
+def validate_real_source(source: str) -> None:
+    """Check the URL of a real repository."""
+    if urlparse(source).scheme not in {"http", "https", "file"}:
+        raise ValueError("Use a URL: http://, https:// or file://")
