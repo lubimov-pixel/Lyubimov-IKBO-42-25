@@ -1,0 +1,14 @@
+start: definition* value
+definition: "(" _DEF NAME value ")" ";"
+?value: NUMBER -> number
+      | "(" _LIST value* ")" -> array
+      | "{" [pair ("," pair)* ","?] "}" -> dictionary
+      | "$[" NAME "]" -> reference
+pair: NAME "=" value
+_DEF: /def(?![A-Za-z0-9_])/
+_LIST: /list(?![A-Za-z0-9_])/
+NUMBER: /0[bB][01]+(?![A-Za-z0-9_])/
+NAME: /[A-Z]+(?![A-Za-z0-9_])/
+%import common.WS
+%ignore WS
+%ignore /'[^\r\n]*/
